@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Task Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen p-6">
+
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-3xl font-bold mb-6">🧠 Smart Task Manager</h1>
+
+  <div class="flex gap-2 mb-4">
+    <input id="taskInput" class="flex-1 p-2 rounded text-black" placeholder="Введите задачу...">
+    <button onclick="addTask()" class="bg-blue-500 px-4 py-2 rounded">Добавить</button>
+  </div>
+
+  <div class="flex gap-2 mb-4">
+    <select id="filter" onchange="renderTasks()" class="p-2 text-black rounded">
+      <option value="all">Все</option>
+      <option value="completed">Выполненные</option>
+      <option value="active">Активные</option>
+    </select>
+    <button onclick="clearCompleted()" class="bg-red-500 px-4 py-2 rounded">Удалить выполненные</button>
+  </div>
+
+  <ul id="taskList" class="space-y-2"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+function saveTasks() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+}
+
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  tasks.push({
+    id: Date.now(),
+    text,
+    completed: false
+  });
+
+  input.value = '';
+  saveTasks();
+  renderTasks();
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(task =>
+    task.id === id ? { ...task, completed: !task.completed } : task
+  );
+
+  saveTasks();
+  renderTasks();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(task => task.id !== id);
+  saveTasks();
+  renderTasks();
+}
+
+function clearCompleted() {
+  tasks = tasks.filter(task => !task.completed);
+  saveTasks();
+  renderTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  const filter = document.getElementById('filter').value;
+
+  list.innerHTML = '';
+
+  let filtered = tasks;
+
+  if (filter === 'completed') {
+    filtered = tasks.filter(t => t.completed);
+  } else if (filter === 'active') {
+    filtered = tasks.filter(t => !t.completed);
+  }
+
+  filtered.forEach(task => {
+    const li = document.createElement('li');
+    li.className = `p-3 rounded flex justify-between items-center ${task.completed ? 'bg-green-700 line-through' : 'bg-gray-800'}`;
+
+    li.innerHTML = `
+      <span onclick="toggleTask(${task.id})" class="cursor-pointer">${task.text}</span>
+      <button onclick="deleteTask(${task.id})" class="text-red-400">✖</button>
+    `;
+
+    list.appendChild(li);
+  });
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
